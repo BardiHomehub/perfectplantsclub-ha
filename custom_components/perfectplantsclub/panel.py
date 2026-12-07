@@ -18,7 +18,7 @@ from .sensor_links import SensorLinks, get_links
 PANEL_URL = "perfect-plants"
 STATIC_URL = f"/{DOMAIN}_static"
 _REGISTERED = f"{DOMAIN}_panel_registered"
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 MODULE_URL = f"{STATIC_URL}/ppc-panel.js?v={VERSION}"
 _TITLES = {"hu": "Növényeim", "de": "Meine Pflanzen", "es": "Mis plantas", "fr": "Mes plantes", "it": "Le mie piante", "nl": "Mijn planten", "pl": "Moje rośliny"}
 

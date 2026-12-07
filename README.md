@@ -50,7 +50,7 @@ show_header: true                        # optional, greeting line
 show_tasks: true                         # optional
 show_collection: true                    # optional
 ```
-`max_items: 5` limits how many tasks are shown.
+`max_items: 5` limits how many tasks are shown. The collection card scrolls inside itself, 600 px tall by default – change it with `max_height: 800` (or `max_height: none` for full length).
 
 ## Soil sensors
 Open **My plants** → tap a plant → **Link a sensor** → pick your soil moisture sensor. That's it.

@@ -211,9 +211,11 @@ class PPCPlantsPanel extends HTMLElement {
     const showHead = !card || card.show_header !== false;
     const showTasks = !card || card.show_tasks !== false;
     const showColl = !card || card.show_collection !== false;
+    const mh = !card ? "" : card.max_height === "none" || card.max_height === 0 ? "" : card.max_height ? (/^\d+$/.test(String(card.max_height)) ? card.max_height + "px" : String(card.max_height)) : showColl ? "600px" : "";
     const shown = card && card.max_items ? tasks.slice(0, Number(card.max_items)) : tasks;
     const chip = (k, label) => `<button class="chip ${this._filter === k ? "on" : ""}" data-filter="${k}">${label}</button>`;
 
+    const keepTop = this.shadowRoot.querySelector("main")?.scrollTop || 0; // card mode scrolls inside <main>: keep the position on re-render
     this.shadowRoot.innerHTML = `
 <style>
 :host{display:block;min-height:${card ? "0" : "100vh"};${card ? "border-radius:var(--ha-card-border-radius,12px);overflow:hidden;" : ""}background:#0e1813;color:#f3ead6;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -268,7 +270,7 @@ h2{margin:0 0 12px;font-size:13.5px;letter-spacing:.12em;text-transform:uppercas
 @media (max-width:600px){main{padding:4px 14px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{height:210px}}
 </style>
 ${card ? "" : `<div class="top">${this._narrow ? "<ha-menu-button></ha-menu-button>" : ""}</div>`}
-<main class="${card ? "cardmode" : ""}">
+<main class="${card ? "cardmode" : ""}"${mh ? ` style="max-height:${esc(mh)};overflow-y:auto;overscroll-behavior:contain"` : ""}>
   ${showHead ? `<div class="head">
     <div><div class="kicker">${esc(card?.title || "Perfect Plants Club")}</div><h1>${card && !showColl ? "" : esc(greet) + (user ? ", " + esc(user) : "") + ". "}<em>${d ? esc(t.due(open)) : "…"}</em></h1></div>
     ${card ? "" : `<a class="pill" href="${SITE}/collection.php" target="_blank" rel="noopener">${esc(t.add)}</a>`}
@@ -301,6 +303,7 @@ ${card ? "" : `<div class="top">${this._narrow ? "<ha-menu-button></ha-menu-butt
 </main>
 ${sel ? this._sheet(sel) : ""}`;
     this._bind();
+    if (keepTop) { const m = this.shadowRoot.querySelector("main"); if (m) m.scrollTop = keepTop; }
   }
   _sheet(p) {
     const t = this.t, tank = this._isTank(p);
