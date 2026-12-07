@@ -18,6 +18,8 @@ from .sensor_links import SensorLinks, get_links
 PANEL_URL = "perfect-plants"
 STATIC_URL = f"/{DOMAIN}_static"
 _REGISTERED = f"{DOMAIN}_panel_registered"
+VERSION = "0.6.0"
+MODULE_URL = f"{STATIC_URL}/ppc-panel.js?v={VERSION}"
 _TITLES = {"hu": "Növényeim", "de": "Meine Pflanzen", "es": "Mis plantas", "fr": "Mes plantes", "it": "Le mie piante", "nl": "Mijn planten", "pl": "Moje rośliny"}
 
 
@@ -39,12 +41,14 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_log)
     websocket_api.async_register_command(hass, ws_sensor_candidates)
     websocket_api.async_register_command(hass, ws_link_sensor)
+    # Same module on every dashboard: provides the custom:perfect-plants-card / -tasks-card cards.
+    frontend.add_extra_js_url(hass, MODULE_URL)
     lang = (hass.config.language or "en").split("-")[0]
     await panel_custom.async_register_panel(
         hass,
         webcomponent_name="ppc-plants-panel",
         frontend_url_path=PANEL_URL,
-        module_url=f"{STATIC_URL}/ppc-panel.js?v=0.5.1",
+        module_url=MODULE_URL,
         sidebar_title=_TITLES.get(lang, "My plants"),
         sidebar_icon="mdi:sprout",
         require_admin=False,
@@ -56,6 +60,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
 def async_remove_panel(hass: HomeAssistant) -> None:
     if hass.data.pop(_REGISTERED, None):
         frontend.async_remove_panel(hass, PANEL_URL)
+        frontend.remove_extra_js_url(hass, MODULE_URL)
         links = hass.data.pop(f"{DOMAIN}_links", None)
         if links:
             links.async_unload()

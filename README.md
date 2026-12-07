@@ -13,6 +13,7 @@ This integration brings your collection from [perfectplantsclub.com](https://per
 - **Self-watering, semi-hydro & hydro plants** get their own reservoir tasks (refill, flush, clean, nutrient check) instead of a watering schedule.
 - **Plant care to-do list** – tick a task off and it's logged on the website too.
 - **Optional soil sensors** – link any moisture sensor (Zigbee, Xiaomi Mi Flora, ESPHome …) to a plant in the panel. You get a live moisture bar, *Needs water* reacts to dry soil, and **a sudden rise in moisture logs the watering automatically**. Temperature, light and EC from the same device are picked up too.
+- **Dashboard cards for wall tablets** – today's tasks or the whole collection right on any dashboard, even in kiosk mode without the sidebar.
 - **Reminders on your phone** – one daily notification with the plants to water and reservoir tasks, with *Watered all* / *Reservoir done* buttons right in the notification.
 - **Automatic watering blueprint** – use a pump, valve or watering script you already have.
 - **Works without any sensors** – the care schedule comes from the Perfect Plants Club catalog (2,000+ species).
@@ -35,6 +36,21 @@ Disconnect at any time on the website: *Settings → Smart home / API tokens*.
 | Your collection | A plant in soil | A semi-hydro plant |
 |---|---|---|
 | ![Collection](docs/images/collection.jpg) | ![Plant detail](docs/images/plant-detail.jpg) | ![Reservoir plant](docs/images/reservoir-plant.jpg) |
+
+## Dashboard cards (wall tablets, kiosk mode)
+Both cards load automatically – no extra resource to add. Edit a dashboard → **Add card** → search for *Perfect Plants Club*, or use YAML:
+
+```yaml
+type: custom:perfect-plants-tasks-card   # today's tasks with one-tap Done buttons
+```
+```yaml
+type: custom:perfect-plants-card         # the whole "My plants" view: tasks, collection, plant details
+title: My plants                         # optional
+show_header: true                        # optional, greeting line
+show_tasks: true                         # optional
+show_collection: true                    # optional
+```
+`max_items: 5` limits how many tasks are shown.
 
 ## Soil sensors
 Open **My plants** → tap a plant → **Link a sensor** → pick your soil moisture sensor. That's it.

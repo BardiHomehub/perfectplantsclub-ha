@@ -101,6 +101,7 @@ class PPCPlantsPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this._card = null; // null = sidebar panel; object = dashboard card config
     this._data = null; this._filter = "all"; this._q = ""; this._sel = null; this._busy = {}; this._err = ""; this._ok = {};
   }
   set hass(h) {
@@ -206,11 +207,16 @@ class PPCPlantsPanel extends HTMLElement {
     const user = full.length > 1 && (this._hass.language || "").startsWith("hu") ? full[full.length - 1] : full[0]; // „Bardi Zoltán” → Zoltán
     const plants = d ? this._visible() : [];
     const sel = this._sel && d ? (d.plants || []).find((p) => p.id === this._sel) : null;
+    const card = this._card;
+    const showHead = !card || card.show_header !== false;
+    const showTasks = !card || card.show_tasks !== false;
+    const showColl = !card || card.show_collection !== false;
+    const shown = card && card.max_items ? tasks.slice(0, Number(card.max_items)) : tasks;
     const chip = (k, label) => `<button class="chip ${this._filter === k ? "on" : ""}" data-filter="${k}">${label}</button>`;
 
     this.shadowRoot.innerHTML = `
 <style>
-:host{display:block;min-height:100vh;background:#0e1813;color:#f3ead6;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+:host{display:block;min-height:${card ? "0" : "100vh"};${card ? "border-radius:var(--ha-card-border-radius,12px);overflow:hidden;" : ""}background:#0e1813;color:#f3ead6;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 .top{display:flex;align-items:center;gap:6px;height:56px;padding:0 8px;color:#f3ead6;--mdc-icon-button-ink-color:#f3ead6}
 main{padding:8px 32px 48px;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
@@ -246,7 +252,9 @@ h2{margin:0 0 12px;font-size:13.5px;letter-spacing:.12em;text-transform:uppercas
 .sel2{flex:1 1 200px;min-height:44px;border-radius:12px;background:#1d3126;color:#f3ead6;border:1px solid rgba(243,234,214,.2);padding:0 10px;font:inherit}
 .hint{font-size:12.5px;color:#9fb3a6;margin:0}
 .tag{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:999px;background:rgba(8,14,11,.75);font-size:11.5px;color:#7fd1c7}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:flex-end;z-index:5}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:flex-end;z-index:9}
+.cardmode main{padding:16px 16px 18px;gap:18px}.cardmode h1{font-size:clamp(22px,2.4vw,30px)}.cardmode .tasks{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.task .tx{cursor:pointer}
 .side{width:min(440px,100%);height:100%;overflow:auto;background:#15241c;border-left:1px solid rgba(243,234,214,.1)}
 .side img{width:100%;height:280px;object-fit:cover;display:block}
 .side .in{padding:20px 22px 28px;display:flex;flex-direction:column;gap:14px}
@@ -259,25 +267,25 @@ h2{margin:0 0 12px;font-size:13.5px;letter-spacing:.12em;text-transform:uppercas
 .err{padding:12px 16px;border-radius:14px;background:#3a2018;color:#f6c3ae}
 @media (max-width:600px){main{padding:4px 14px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{height:210px}}
 </style>
-<div class="top">${this._narrow ? "<ha-menu-button></ha-menu-button>" : ""}</div>
-<main>
-  <div class="head">
-    <div><div class="kicker">Perfect Plants Club</div><h1>${esc(greet)}${user ? ", " + esc(user) : ""}. <em>${d ? esc(t.due(open)) : "…"}</em></h1></div>
-    <a class="pill" href="${SITE}/collection.php" target="_blank" rel="noopener">${esc(t.add)}</a>
-  </div>
+${card ? "" : `<div class="top">${this._narrow ? "<ha-menu-button></ha-menu-button>" : ""}</div>`}
+<main class="${card ? "cardmode" : ""}">
+  ${showHead ? `<div class="head">
+    <div><div class="kicker">${esc(card?.title || "Perfect Plants Club")}</div><h1>${card && !showColl ? "" : esc(greet) + (user ? ", " + esc(user) : "") + ". "}<em>${d ? esc(t.due(open)) : "…"}</em></h1></div>
+    ${card ? "" : `<a class="pill" href="${SITE}/collection.php" target="_blank" rel="noopener">${esc(t.add)}</a>`}
+  </div>` : ""}
   ${this._err ? `<div class="err">${esc(this._err)}</div>` : ""}
   ${d ? `
-  <section><h2>${esc(t.today)}</h2>
-    ${tasks.length ? `<div class="tasks">${tasks.map((x) => {
+  ${showTasks ? `<section>${card && !showColl ? "" : `<h2>${esc(t.today)}</h2>`}
+    ${shown.length ? `<div class="tasks">${shown.map((x) => {
       const ok = this._ok[x.key], busy = this._busy[x.key];
       const cls = x.action === "water" ? "water" : x.action === "ws_done" ? "tank" : "feed";
       return `<div class="task ${ok ? "ok" : ""} ${x.late && !ok ? "late" : ""}">
         ${x.p.photo ? `<img src="${esc(x.p.photo)}" alt="" loading="lazy">` : `<div class="ph"></div>`}
-        <div class="tx"><b>${esc(x.p.name)}</b><small>${esc(ok ? t.synced : x.what)}</small></div>
+        <div class="tx" data-sel="${x.p.id}"><b>${esc(x.p.name)}</b><small>${esc(ok ? t.synced : x.what)}</small></div>
         <button class="btn ${ok ? "done" : cls}" data-log="${x.action}" data-id="${x.p.id}" data-key="${x.key}" ${ok || busy ? "disabled" : ""}>${ok ? "✓" : busy ? "…" : esc(t.done)}</button>
-      </div>`; }).join("")}</div>` : `<div class="empty">${esc(t.nothing)}</div>`}
-  </section>
-  <section><h2>${esc(t.collection((d.plants || []).length))}</h2>
+      </div>`; }).join("")}</div>` : card && !showColl ? "" : `<div class="empty">${esc(t.nothing)}</div>`}
+  </section>` : ""}
+  ${showColl ? `<section><h2>${esc(t.collection((d.plants || []).length))}</h2>
     <div class="bar"><input type="search" placeholder="${esc(t.search)}" value="${esc(this._q)}" aria-label="${esc(t.search)}">
       ${chip("all", t.all)}${chip("todo", t.todo)}${chip("tank", t.reservoir)}${chip("rest", t.rest)}</div>
     ${plants.length ? `<div class="grid">${plants.map((p) => {
@@ -289,7 +297,7 @@ h2{margin:0 0 12px;font-size:13.5px;letter-spacing:.12em;text-transform:uppercas
           <svg width="44" height="44" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(243,234,214,.15)" stroke-width="5"/><circle cx="23" cy="23" r="19" fill="none" stroke="${r.color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${r.dash}" transform="rotate(-90 23 23)"/><text x="23" y="27.5" text-anchor="middle" font-size="13" font-weight="700" fill="#f3ead6">${esc(r.label)}</text></svg>
           <div style="min-width:0;flex:1"><div class="nm">${esc(p.name)}</div><div class="st ${late ? "late" : ""}">${esc(st)}</div>${(() => { const m = this._moist(p); return m === null ? "" : `<div class="mo"><i style="width:${Math.max(3, Math.min(100, m))}%;background:${m < 20 ? "#e0875f" : "#6fb4e8"}"></i></div><div class="mol">${esc(t.soil)} ${Math.round(m)} %</div>`; })()}</div>
         </div></button>`; }).join("")}</div>` : `<div class="empty">${esc(t.empty)}</div>`}
-  </section>` : ""}
+  </section>` : ""}` : ""}
 </main>
 ${sel ? this._sheet(sel) : ""}`;
     this._bind();
@@ -351,4 +359,24 @@ ${sel ? this._sheet(sel) : ""}`;
     r.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", (ev) => { if (ev.target === el) { this._sel = null; this._picking = false; this._render(); } }));
   }
 }
-customElements.define("ppc-plants-panel", PPCPlantsPanel);
+if (!customElements.get("ppc-plants-panel")) customElements.define("ppc-plants-panel", PPCPlantsPanel);
+
+/* Dashboard cards – same look and data as the panel, for wall tablets and kiosk dashboards. */
+class PPCPlantsCard extends PPCPlantsPanel {
+  setConfig(config) { this._card = { ...(config || {}) }; if (this._hass) this._render(); }
+  getCardSize() { return this._card?.show_collection === false ? 3 : 12; }
+  getGridOptions() { return { columns: 12, min_columns: 6 }; }
+  static getStubConfig() { return {}; }
+}
+class PPCTasksCard extends PPCPlantsCard {
+  setConfig(config) { super.setConfig({ show_collection: false, ...(config || {}) }); }
+  getCardSize() { return 3; }
+  getGridOptions() { return { columns: 6, min_columns: 3 }; }
+}
+if (!customElements.get("perfect-plants-card")) customElements.define("perfect-plants-card", PPCPlantsCard);
+if (!customElements.get("perfect-plants-tasks-card")) customElements.define("perfect-plants-tasks-card", PPCTasksCard);
+window.customCards = window.customCards || [];
+if (!window.customCards.some((c) => c.type === "perfect-plants-card")) window.customCards.push(
+  { type: "perfect-plants-card", name: "Perfect Plants Club – collection", description: "Your whole plant collection with today's tasks, photos, search and plant details.", preview: false },
+  { type: "perfect-plants-tasks-card", name: "Perfect Plants Club – today's tasks", description: "Plants to water, feed or top up today, with one-tap Done buttons. Great on wall tablets.", preview: false },
+);
