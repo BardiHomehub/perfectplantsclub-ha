@@ -4,6 +4,8 @@
 
 This integration brings your collection from [perfectplantsclub.com](https://perfectplantsclub.com) – a free community and species catalog for plant collectors – into Home Assistant, and keeps both in sync.
 
+![My plants panel in Home Assistant](docs/images/panel.jpg)
+
 ## Features
 - **🌱 "My plants" panel** in the sidebar – appears by itself, nothing to configure. Big photo cards, a ring showing days until watering, today's tasks with one-tap *Done*, search and filters, a detail view per plant. Works great on phones and wall tablets.
 - **One device per plant** with its photo, next watering date, days left and a *Needs water* sensor.
@@ -16,15 +18,23 @@ This integration brings your collection from [perfectplantsclub.com](https://per
 - **Works without any sensors** – the care schedule comes from the Perfect Plants Club catalog (2,000+ species).
 - English, Hungarian, German, Spanish, French, Italian, Dutch, Polish.
 
-## Installation (HACS)
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/BardiHomehub/perfectplantsclub-ha`, category **Integration**
-2. Install **Perfect Plants Club**, then restart Home Assistant
+## Installation
+**Home Assistant 2026.11 or newer (Marketplace)**
+1. Settings → **Marketplace** → **Add from link** → `https://github.com/BardiHomehub/perfectplantsclub-ha`, type **Integration**
+2. Download **Perfect Plants Club**, then restart Home Assistant
 3. Settings → Devices & services → **Add integration** → *Perfect Plants Club*
+
+**Older versions with HACS:** HACS → ⋮ → **Custom repositories** → add the same link with category **Integration**, then steps 2–3.
 
 ### Connecting – no tokens, no YAML
 Home Assistant shows a 6-digit code and a link. Open the link, sign in (or create a free account), approve the code, then press **Submit** in Home Assistant. Your plants appear within seconds. New plants you add on the website show up automatically.
 
 Disconnect at any time on the website: *Settings → Smart home / API tokens*.
+
+## Screenshots
+| Your collection | A plant in soil | A semi-hydro plant |
+|---|---|---|
+| ![Collection](docs/images/collection.jpg) | ![Plant detail](docs/images/plant-detail.jpg) | ![Reservoir plant](docs/images/reservoir-plant.jpg) |
 
 ## Soil sensors
 Open **My plants** → tap a plant → **Link a sensor** → pick your soil moisture sensor. That's it.
