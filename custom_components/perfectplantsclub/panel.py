@@ -44,7 +44,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
         hass,
         webcomponent_name="ppc-plants-panel",
         frontend_url_path=PANEL_URL,
-        module_url=f"{STATIC_URL}/ppc-panel.js?v=0.5.0",
+        module_url=f"{STATIC_URL}/ppc-panel.js?v=0.5.1",
         sidebar_title=_TITLES.get(lang, "My plants"),
         sidebar_icon="mdi:sprout",
         require_admin=False,
