@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connecter Perfect Plants Club",
+        "description": "1. Ouvre **[{url}]({url})** (connecte-toi ou crée un compte gratuit).\n2. Vérifie que le code est **{code}** et approuve-le.\n3. Reviens ici et appuie sur **Valider**.\n\nLe code est valable 10 minutes."
+      }
+    },
+    "error": {
+      "not_approved": "Pas encore approuvé : approuve le code sur le site, puis appuie à nouveau sur Valider.",
+      "expired": "Le code a expiré. Un nouveau code est affiché ci-dessus : approuve celui-ci.",
+      "cannot_connect": "perfectplantsclub.com est injoignable. Vérifie la connexion et réessaie."
+    },
+    "abort": {
+      "already_configured": "Ce compte Perfect Plants Club est déjà connecté.",
+      "too_many_tokens": "Ton compte a trop de jetons API (20). Supprimes-en un ancien sur le site : Paramètres → Maison connectée.",
+      "wrong_account": "C’est un autre compte Perfect Plants Club.",
+      "reauth_successful": "Connexion renouvelée."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_watering": {
+        "name": "Prochain arrosage"
+      },
+      "days_left": {
+        "name": "Jours avant l’arrosage"
+      },
+      "due_today": {
+        "name": "Plantes à arroser aujourd’hui"
+      },
+      "next_reservoir_task": {
+        "name": "Prochaine tâche du réservoir"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "A besoin d’eau"
+      },
+      "reservoir_due": {
+        "name": "Tâche du réservoir à faire"
+      }
+    },
+    "button": {
+      "watered": {
+        "name": "Arrosée"
+      },
+      "fertilized": {
+        "name": "Fertilisée"
+      },
+      "reservoir_done": {
+        "name": "Tâches du réservoir faites"
+      }
+    },
+    "todo": {
+      "care_tasks": {
+        "name": "Soins des plantes"
+      }
+    }
+  },
+  "services": {
+    "log_care": {
+      "name": "Enregistrer un soin",
+      "description": "Enregistre arrosage, fertilisation ou tâches du réservoir sur perfectplantsclub.com pour les plantes choisies.",
+      "fields": {
+        "entity_id": {
+          "name": "Plantes",
+          "description": "N’importe quelle entité des plantes (ex. leur capteur A besoin d’eau)."
+        },
+        "action": {
+          "name": "Tâche",
+          "description": "Tâche"
+        }
+      }
+    }
+  },
+  "selector": {
+    "care_action": {
+      "options": {
+        "water": "Arrosage",
+        "fertilize": "Fertilisation",
+        "reservoir": "Tâches du réservoir"
+      }
+    }
+  }
+}

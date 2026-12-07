@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Collega Perfect Plants Club",
+        "description": "1. Apri **[{url}]({url})** (accedi o crea un account gratuito).\n2. Controlla che il codice sia **{code}** e approvalo.\n3. Torna qui e premi **Invia**.\n\nIl codice è valido per 10 minuti."
+      }
+    },
+    "error": {
+      "not_approved": "Non ancora approvato: approva il codice sul sito, poi premi di nuovo Invia.",
+      "expired": "Il codice è scaduto. Sopra ne trovi uno nuovo: approva quello.",
+      "cannot_connect": "perfectplantsclub.com non è raggiungibile. Controlla la connessione e riprova."
+    },
+    "abort": {
+      "already_configured": "Questo account Perfect Plants Club è già collegato.",
+      "too_many_tokens": "Il tuo account ha troppi token API (20). Eliminane uno vecchio sul sito: Impostazioni → Casa intelligente.",
+      "wrong_account": "È un altro account Perfect Plants Club.",
+      "reauth_successful": "Collegamento rinnovato."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_watering": {
+        "name": "Prossima annaffiatura"
+      },
+      "days_left": {
+        "name": "Giorni all’annaffiatura"
+      },
+      "due_today": {
+        "name": "Piante da annaffiare oggi"
+      },
+      "next_reservoir_task": {
+        "name": "Prossima attività serbatoio"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Ha bisogno d’acqua"
+      },
+      "reservoir_due": {
+        "name": "Attività serbatoio da fare"
+      }
+    },
+    "button": {
+      "watered": {
+        "name": "Annaffiata"
+      },
+      "fertilized": {
+        "name": "Concimata"
+      },
+      "reservoir_done": {
+        "name": "Attività serbatoio fatte"
+      }
+    },
+    "todo": {
+      "care_tasks": {
+        "name": "Cura delle piante"
+      }
+    }
+  },
+  "services": {
+    "log_care": {
+      "name": "Registra cura",
+      "description": "Registra annaffiatura, concimazione o attività del serbatoio su perfectplantsclub.com per le piante scelte.",
+      "fields": {
+        "entity_id": {
+          "name": "Piante",
+          "description": "Qualsiasi entità delle piante (es. il sensore Ha bisogno d’acqua)."
+        },
+        "action": {
+          "name": "Attività",
+          "description": "Attività"
+        }
+      }
+    }
+  },
+  "selector": {
+    "care_action": {
+      "options": {
+        "water": "Annaffiatura",
+        "fertilize": "Concimazione",
+        "reservoir": "Attività serbatoio"
+      }
+    }
+  }
+}

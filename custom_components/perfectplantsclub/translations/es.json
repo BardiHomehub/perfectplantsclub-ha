@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar Perfect Plants Club",
+        "description": "1. Abre **[{url}]({url})** (inicia sesión o crea una cuenta gratuita).\n2. Comprueba que el código es **{code}** y apruébalo.\n3. Vuelve aquí y pulsa **Enviar**.\n\nEl código es válido durante 10 minutos."
+      }
+    },
+    "error": {
+      "not_approved": "Aún no aprobado: aprueba el código en la web y pulsa Enviar de nuevo.",
+      "expired": "El código ha caducado. Arriba aparece uno nuevo: apruébalo.",
+      "cannot_connect": "No se puede acceder a perfectplantsclub.com. Comprueba la conexión e inténtalo de nuevo."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta de Perfect Plants Club ya está conectada.",
+      "too_many_tokens": "Tu cuenta tiene demasiados tokens de API (20). Borra uno antiguo en la web: Ajustes → Casa inteligente.",
+      "wrong_account": "Es otra cuenta de Perfect Plants Club.",
+      "reauth_successful": "Conexión renovada."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_watering": {
+        "name": "Próximo riego"
+      },
+      "days_left": {
+        "name": "Días hasta el riego"
+      },
+      "due_today": {
+        "name": "Plantas a regar hoy"
+      },
+      "next_reservoir_task": {
+        "name": "Próxima tarea del depósito"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Necesita agua"
+      },
+      "reservoir_due": {
+        "name": "Tarea del depósito pendiente"
+      }
+    },
+    "button": {
+      "watered": {
+        "name": "Regada"
+      },
+      "fertilized": {
+        "name": "Abonada"
+      },
+      "reservoir_done": {
+        "name": "Tareas del depósito hechas"
+      }
+    },
+    "todo": {
+      "care_tasks": {
+        "name": "Cuidado de plantas"
+      }
+    }
+  },
+  "services": {
+    "log_care": {
+      "name": "Registrar cuidado",
+      "description": "Registra riego, abonado o tareas del depósito en perfectplantsclub.com para las plantas elegidas.",
+      "fields": {
+        "entity_id": {
+          "name": "Plantas",
+          "description": "Cualquier entidad de las plantas (p. ej. su sensor Necesita agua)."
+        },
+        "action": {
+          "name": "Tarea",
+          "description": "Tarea"
+        }
+      }
+    }
+  },
+  "selector": {
+    "care_action": {
+      "options": {
+        "water": "Riego",
+        "fertilize": "Abonado",
+        "reservoir": "Tareas del depósito"
+      }
+    }
+  }
+}

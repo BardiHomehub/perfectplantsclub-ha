@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Perfect Plants Club összekötése",
+        "description": "1. Nyisd meg: **[{url}]({url})** (lépj be, vagy regisztrálj ingyen).\n2. Ellenőrizd, hogy a kód **{code}**, és hagyd jóvá.\n3. Gyere vissza ide, és nyomd meg a **Küldés** gombot.\n\nA kód 10 percig érvényes."
+      }
+    },
+    "error": {
+      "not_approved": "Még nincs jóváhagyva – hagyd jóvá a kódot a weboldalon, aztán nyomd meg újra a Küldés gombot.",
+      "expired": "A kód lejárt. Fent egy új kód látható – azt hagyd jóvá.",
+      "cannot_connect": "Nem érhető el a perfectplantsclub.com. Ellenőrizd az internetkapcsolatot, és próbáld újra."
+    },
+    "abort": {
+      "already_configured": "Ez a Perfect Plants Club fiók már össze van kötve.",
+      "too_many_tokens": "A fiókodnak túl sok API-tokenje van (20). Törölj egy régit a weboldalon: Beállítások → Okosotthon.",
+      "wrong_account": "Ez egy másik Perfect Plants Club fiók.",
+      "reauth_successful": "A kapcsolat megújítva."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_watering": {
+        "name": "Következő öntözés"
+      },
+      "days_left": {
+        "name": "Napok az öntözésig"
+      },
+      "due_today": {
+        "name": "Ma öntözendő növények"
+      },
+      "next_reservoir_task": {
+        "name": "Következő tartályteendő"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Vizet kér"
+      },
+      "reservoir_due": {
+        "name": "Tartályteendő esedékes"
+      }
+    },
+    "button": {
+      "watered": {
+        "name": "Megöntöztem"
+      },
+      "fertilized": {
+        "name": "Tápoztam"
+      },
+      "reservoir_done": {
+        "name": "Tartályteendők kész"
+      }
+    },
+    "todo": {
+      "care_tasks": {
+        "name": "Növénygondozás"
+      }
+    }
+  },
+  "services": {
+    "log_care": {
+      "name": "Növénygondozás naplózása",
+      "description": "Öntözést, tápozást vagy tartályteendőt naplóz a perfectplantsclub.com-on a kiválasztott növényeknél.",
+      "fields": {
+        "entity_id": {
+          "name": "Növények",
+          "description": "A növények bármelyik entitása (pl. a „Vizet kér” jelzésük)."
+        },
+        "action": {
+          "name": "Teendő",
+          "description": "Teendő"
+        }
+      }
+    }
+  },
+  "selector": {
+    "care_action": {
+      "options": {
+        "water": "Öntözés",
+        "fertilize": "Tápozás",
+        "reservoir": "Tartályteendők"
+      }
+    }
+  }
+}

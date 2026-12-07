@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Perfect Plants Club koppelen",
+        "description": "1. Open **[{url}]({url})** (log in of maak een gratis account).\n2. Controleer dat de code **{code}** is en keur hem goed.\n3. Kom terug en druk op **Verzenden**.\n\nDe code is 10 minuten geldig."
+      }
+    },
+    "error": {
+      "not_approved": "Nog niet goedgekeurd – keur de code goed op de website en druk opnieuw op Verzenden.",
+      "expired": "De code is verlopen. Hierboven staat een nieuwe code – keur die goed.",
+      "cannot_connect": "perfectplantsclub.com is niet bereikbaar. Controleer de verbinding en probeer opnieuw."
+    },
+    "abort": {
+      "already_configured": "Dit Perfect Plants Club-account is al gekoppeld.",
+      "too_many_tokens": "Je account heeft te veel API-tokens (20). Verwijder een oude op de website: Instellingen → Slim huis.",
+      "wrong_account": "Dat is een ander Perfect Plants Club-account.",
+      "reauth_successful": "Koppeling vernieuwd."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_watering": {
+        "name": "Volgende gietbeurt"
+      },
+      "days_left": {
+        "name": "Dagen tot gieten"
+      },
+      "due_today": {
+        "name": "Planten om vandaag te gieten"
+      },
+      "next_reservoir_task": {
+        "name": "Volgende reservoirtaak"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Heeft water nodig"
+      },
+      "reservoir_due": {
+        "name": "Reservoirtaak gepland"
+      }
+    },
+    "button": {
+      "watered": {
+        "name": "Gegoten"
+      },
+      "fertilized": {
+        "name": "Gevoed"
+      },
+      "reservoir_done": {
+        "name": "Reservoirtaken gedaan"
+      }
+    },
+    "todo": {
+      "care_tasks": {
+        "name": "Plantenverzorging"
+      }
+    }
+  },
+  "services": {
+    "log_care": {
+      "name": "Verzorging registreren",
+      "description": "Registreert gieten, voeden of reservoirtaken op perfectplantsclub.com voor de gekozen planten.",
+      "fields": {
+        "entity_id": {
+          "name": "Planten",
+          "description": "Elke entiteit van de planten (bijv. hun sensor Heeft water nodig)."
+        },
+        "action": {
+          "name": "Taak",
+          "description": "Taak"
+        }
+      }
+    }
+  },
+  "selector": {
+    "care_action": {
+      "options": {
+        "water": "Gieten",
+        "fertilize": "Voeden",
+        "reservoir": "Reservoirtaken"
+      }
+    }
+  }
+}

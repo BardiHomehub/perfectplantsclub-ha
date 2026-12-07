@@ -1,0 +1,17 @@
+log_care:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          integration: perfectplantsclub
+          multiple: true
+    action:
+      default: water
+      selector:
+        select:
+          translation_key: care_action
+          options:
+            - water
+            - fertilize
+            - reservoir

@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Perfect Plants Club verbinden",
+        "description": "1. Öffne **[{url}]({url})** (melde dich an oder erstelle ein kostenloses Konto).\n2. Prüfe, dass der Code **{code}** lautet, und bestätige ihn.\n3. Komm zurück und drücke **Absenden**.\n\nDer Code ist 10 Minuten gültig."
+      }
+    },
+    "error": {
+      "not_approved": "Noch nicht bestätigt – bestätige den Code auf der Website und drücke dann erneut Absenden.",
+      "expired": "Der Code ist abgelaufen. Oben steht ein neuer Code – bestätige diesen.",
+      "cannot_connect": "perfectplantsclub.com ist nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut."
+    },
+    "abort": {
+      "already_configured": "Dieses Perfect Plants Club Konto ist bereits verbunden.",
+      "too_many_tokens": "Dein Konto hat zu viele API-Tokens (20). Lösche ein altes auf der Website unter Einstellungen → Smart Home.",
+      "wrong_account": "Das ist ein anderes Perfect Plants Club Konto.",
+      "reauth_successful": "Verbindung erneuert."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_watering": {
+        "name": "Nächstes Gießen"
+      },
+      "days_left": {
+        "name": "Tage bis zum Gießen"
+      },
+      "due_today": {
+        "name": "Heute zu gießende Pflanzen"
+      },
+      "next_reservoir_task": {
+        "name": "Nächste Reservoir-Aufgabe"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Braucht Wasser"
+      },
+      "reservoir_due": {
+        "name": "Reservoir-Aufgabe fällig"
+      }
+    },
+    "button": {
+      "watered": {
+        "name": "Gegossen"
+      },
+      "fertilized": {
+        "name": "Gedüngt"
+      },
+      "reservoir_done": {
+        "name": "Reservoir-Aufgaben erledigt"
+      }
+    },
+    "todo": {
+      "care_tasks": {
+        "name": "Pflanzenpflege"
+      }
+    }
+  },
+  "services": {
+    "log_care": {
+      "name": "Pflanzenpflege eintragen",
+      "description": "Trägt Gießen, Düngen oder Reservoir-Aufgaben für die gewählten Pflanzen auf perfectplantsclub.com ein.",
+      "fields": {
+        "entity_id": {
+          "name": "Pflanzen",
+          "description": "Eine beliebige Entität der Pflanzen (z. B. ihr Sensor „Braucht Wasser“)."
+        },
+        "action": {
+          "name": "Aufgabe",
+          "description": "Aufgabe"
+        }
+      }
+    }
+  },
+  "selector": {
+    "care_action": {
+      "options": {
+        "water": "Gießen",
+        "fertilize": "Düngen",
+        "reservoir": "Reservoir-Aufgaben"
+      }
+    }
+  }
+}

@@ -1,0 +1,138 @@
+blueprint:
+  name: Perfect Plants Club – automatic watering
+  description: >-
+    Runs a pump, valve or script you already have when one of the chosen plants
+    asks for water (by its care calendar, or because a linked soil sensor reads dry),
+    then logs the watering on perfectplantsclub.com for every chosen plant.
+
+    Safety: at most one run per plant group in the chosen number of hours, only inside
+    the time window, never while the pump is already running, and the pump is always
+    switched off after the set time.
+  domain: automation
+  source_url: https://github.com/BardiHomehub/perfectplantsclub-ha/blob/main/blueprints/automation/perfectplantsclub/water_plants.yaml
+  input:
+    plants:
+      name: Plants on this pump
+      description: Pick the "Needs water" sensor of each plant watered by this pump.
+      selector:
+        entity:
+          integration: perfectplantsclub
+          domain: binary_sensor
+          multiple: true
+    pump:
+      name: Pump, valve or script
+      description: A switch (smart plug + pump), a valve, or a script of your own watering routine.
+      selector:
+        entity:
+          domain:
+            - switch
+            - valve
+            - script
+    duration:
+      name: Watering time
+      description: How long the pump runs (switches and valves). Scripts decide this themselves.
+      default: 20
+      selector:
+        number:
+          min: 3
+          max: 300
+          unit_of_measurement: s
+    min_hours:
+      name: Minimum hours between runs
+      default: 20
+      selector:
+        number:
+          min: 4
+          max: 168
+          unit_of_measurement: h
+    after:
+      name: Not before
+      default: "08:00:00"
+      selector:
+        time: {}
+    before:
+      name: Not after
+      default: "20:00:00"
+      selector:
+        time: {}
+
+mode: single
+max_exceeded: silent
+
+trigger_variables:
+  plants: !input plants
+
+triggers:
+  - trigger: state
+    entity_id: !input plants
+    to: "on"
+    id: thirsty
+  - trigger: time
+    at: !input after
+    id: window
+  # Safety net: if the pump is somehow left running for 10 minutes (e.g. Home Assistant restarted mid-run), stop it.
+  - trigger: state
+    entity_id: !input pump
+    to:
+      - "on"
+      - "open"
+    for: { minutes: 10 }
+    id: safety
+
+variables:
+  pump: !input pump
+  duration: !input duration
+  min_hours: !input min_hours
+  domain: "{{ pump.split('.')[0] }}"
+  thirsty: "{{ plants | select('is_state', 'on') | list }}"
+
+conditions:
+  - condition: or
+    conditions:
+      - condition: trigger
+        id: safety
+      - condition: and
+        conditions:
+          - condition: time
+            after: !input after
+            before: !input before
+          - condition: template
+            value_template: "{{ thirsty | count > 0 }}"
+          - condition: template
+            value_template: >-
+              {% set last = this.attributes.last_triggered %}
+              {{ last is none or (now() - last).total_seconds() > min_hours * 3600 }}
+          - condition: template
+            value_template: "{{ not is_state(pump, 'on') and not is_state(pump, 'open') }}"
+
+actions:
+  - if:
+      - condition: trigger
+        id: safety
+    then:
+      - action: "{{ 'valve.close_valve' if domain == 'valve' else domain ~ '.turn_off' }}"
+        target: { entity_id: "{{ pump }}" }
+      - stop: Pump was left running – switched off for safety
+  - choose:
+      - conditions: "{{ domain == 'switch' }}"
+        sequence:
+          - action: switch.turn_on
+            target: { entity_id: "{{ pump }}" }
+          - delay: { seconds: "{{ duration | int }}" }
+          - action: switch.turn_off
+            target: { entity_id: "{{ pump }}" }
+      - conditions: "{{ domain == 'valve' }}"
+        sequence:
+          - action: valve.open_valve
+            target: { entity_id: "{{ pump }}" }
+          - delay: { seconds: "{{ duration | int }}" }
+          - action: valve.close_valve
+            target: { entity_id: "{{ pump }}" }
+      - conditions: "{{ domain == 'script' }}"
+        sequence:
+          - action: script.turn_on
+            target: { entity_id: "{{ pump }}" }
+  - action: perfectplantsclub.log_care
+    data:
+      entity_id: "{{ plants }}"
+      action: water

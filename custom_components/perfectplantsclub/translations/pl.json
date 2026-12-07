@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz Perfect Plants Club",
+        "description": "1. Otwórz **[{url}]({url})** (zaloguj się lub załóż darmowe konto).\n2. Sprawdź, czy kod to **{code}**, i zatwierdź go.\n3. Wróć tutaj i naciśnij **Prześlij**.\n\nKod jest ważny przez 10 minut."
+      }
+    },
+    "error": {
+      "not_approved": "Jeszcze nie zatwierdzono – zatwierdź kod na stronie i ponownie naciśnij Prześlij.",
+      "expired": "Kod wygasł. Powyżej jest nowy kod – zatwierdź go.",
+      "cannot_connect": "Brak połączenia z perfectplantsclub.com. Sprawdź internet i spróbuj ponownie."
+    },
+    "abort": {
+      "already_configured": "To konto Perfect Plants Club jest już połączone.",
+      "too_many_tokens": "Twoje konto ma za dużo tokenów API (20). Usuń stary na stronie: Ustawienia → Inteligentny dom.",
+      "wrong_account": "To inne konto Perfect Plants Club.",
+      "reauth_successful": "Połączenie odnowione."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_watering": {
+        "name": "Następne podlewanie"
+      },
+      "days_left": {
+        "name": "Dni do podlewania"
+      },
+      "due_today": {
+        "name": "Rośliny do podlania dziś"
+      },
+      "next_reservoir_task": {
+        "name": "Następne zadanie zbiornika"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Potrzebuje wody"
+      },
+      "reservoir_due": {
+        "name": "Zadanie zbiornika do zrobienia"
+      }
+    },
+    "button": {
+      "watered": {
+        "name": "Podlana"
+      },
+      "fertilized": {
+        "name": "Nawieziona"
+      },
+      "reservoir_done": {
+        "name": "Zadania zbiornika zrobione"
+      }
+    },
+    "todo": {
+      "care_tasks": {
+        "name": "Pielęgnacja roślin"
+      }
+    }
+  },
+  "services": {
+    "log_care": {
+      "name": "Zapisz pielęgnację",
+      "description": "Zapisuje podlewanie, nawożenie lub zadania zbiornika na perfectplantsclub.com dla wybranych roślin.",
+      "fields": {
+        "entity_id": {
+          "name": "Rośliny",
+          "description": "Dowolna encja roślin (np. ich czujnik Potrzebuje wody)."
+        },
+        "action": {
+          "name": "Zadanie",
+          "description": "Zadanie"
+        }
+      }
+    }
+  },
+  "selector": {
+    "care_action": {
+      "options": {
+        "water": "Podlewanie",
+        "fertilize": "Nawożenie",
+        "reservoir": "Zadania zbiornika"
+      }
+    }
+  }
+}

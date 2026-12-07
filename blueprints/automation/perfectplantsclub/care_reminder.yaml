@@ -1,0 +1,156 @@
+blueprint:
+  name: Perfect Plants Club – care reminders on your phone
+  description: >-
+    Once a day sends a notification to the Home Assistant app on your phone listing the
+    plants that need water (by their care calendar, or because a linked soil sensor reads dry)
+    and the self-watering / semi-hydro plants with a reservoir task due.
+
+    Tap "Watered all" or "Reservoir done" right in the notification and it is logged on
+    perfectplantsclub.com – no need to open anything. Covers all your plants automatically,
+    new ones included. Write the texts in your own language below.
+  domain: automation
+  source_url: https://github.com/BardiHomehub/perfectplantsclub-ha/blob/main/blueprints/automation/perfectplantsclub/care_reminder.yaml
+  input:
+    phone:
+      name: Phone
+      description: A phone with the Home Assistant Companion app (Android or iPhone).
+      selector:
+        device:
+          integration: mobile_app
+    at:
+      name: Reminder time
+      default: "09:00:00"
+      selector:
+        time: {}
+    include_reservoir:
+      name: Include reservoir tasks
+      description: Self-watering, semi-hydro and hydro plants (refill, flush, clean, nutrient check).
+      default: true
+      selector:
+        boolean: {}
+    title:
+      name: Title
+      default: "🌿 Your plants need you"
+      selector:
+        text: {}
+    water_label:
+      name: Text for "needs water"
+      default: "💧 Needs water"
+      selector:
+        text: {}
+    tank_label:
+      name: Text for "reservoir task"
+      default: "🫙 Reservoir"
+      selector:
+        text: {}
+    water_button:
+      name: Button – watered
+      default: "Watered all"
+      selector:
+        text: {}
+    tank_button:
+      name: Button – reservoir done
+      default: "Reservoir done"
+      selector:
+        text: {}
+    wait_hours:
+      name: Buttons work for
+      description: After this the buttons in the notification do nothing (log it in the panel instead).
+      default: 12
+      selector:
+        number:
+          min: 1
+          max: 23
+          unit_of_measurement: h
+
+mode: restart
+
+triggers:
+  - trigger: time
+    at: !input at
+
+variables:
+  include_reservoir: !input include_reservoir
+  water_label: !input water_label
+  tank_label: !input tank_label
+  water_button: !input water_button
+  tank_button: !input tank_button
+  wait_hours: !input wait_hours
+  ppc: "{{ integration_entities('perfectplantsclub') }}"
+  water: >-
+    {{ states.binary_sensor | selectattr('entity_id', 'in', ppc) | selectattr('state', 'eq', 'on')
+       | selectattr('attributes.care', 'defined') | selectattr('attributes.care', 'eq', 'water')
+       | map(attribute='entity_id') | list }}
+  tank: >-
+    {% if include_reservoir %}{{ states.binary_sensor | selectattr('entity_id', 'in', ppc) | selectattr('state', 'eq', 'on')
+       | selectattr('attributes.care', 'defined') | selectattr('attributes.care', 'eq', 'reservoir')
+       | map(attribute='entity_id') | list }}{% else %}[]{% endif %}
+  act_water: "{{ 'PPC_WATER_' ~ context.id }}"
+  act_tank: "{{ 'PPC_TANK_' ~ context.id }}"
+  message: >-
+    {%- set ns = namespace(lines=[]) -%}
+    {%- if water | count > 0 -%}
+      {%- set ns1 = namespace(items=[]) -%}
+      {%- for e in water -%}{%- set ns1.items = ns1.items + [state_attr(e, 'plant') or e] -%}{%- endfor -%}
+      {%- set ns.lines = ns.lines + [water_label ~ ' (' ~ (water | count) ~ '): ' ~ (ns1.items[:8] | join(', ')) ~ (' …' if ns1.items | count > 8 else '')] -%}
+    {%- endif -%}
+    {%- if tank | count > 0 -%}
+      {%- set ns2 = namespace(items=[]) -%}
+      {%- for e in tank -%}
+        {%- set t = state_attr(e, 'task') -%}
+        {%- set ns2.items = ns2.items + [(state_attr(e, 'plant') or e) ~ ((' – ' ~ t) if t else '')] -%}
+      {%- endfor -%}
+      {%- set ns.lines = ns.lines + [tank_label ~ ' (' ~ (tank | count) ~ '): ' ~ (ns2.items[:6] | join(', ')) ~ (' …' if ns2.items | count > 6 else '')] -%}
+    {%- endif -%}
+    {{ ns.lines | join('\n') }}
+  buttons: >-
+    {% set b = [] %}
+    {% if water | count > 0 %}{% set b = b + [{'action': act_water, 'title': water_button}] %}{% endif %}
+    {% if tank | count > 0 %}{% set b = b + [{'action': act_tank, 'title': tank_button}] %}{% endif %}
+    {{ b }}
+
+conditions:
+  - condition: template
+    value_template: "{{ (water | count) + (tank | count) > 0 }}"
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: !input title
+    message: "{{ message }}"
+    data:
+      tag: perfectplantsclub_reminder
+      group: perfectplantsclub
+      url: /perfect-plants
+      clickAction: /perfect-plants
+      actions: "{{ buttons }}"
+  # Wait for a tap. With both buttons shown, the second one still works after the first.
+  - repeat:
+      count: "{{ buttons | count }}"
+      sequence:
+        - wait_for_trigger:
+            - trigger: event
+              event_type: mobile_app_notification_action
+              event_data:
+                action: "{{ act_water }}"
+            - trigger: event
+              event_type: mobile_app_notification_action
+              event_data:
+                action: "{{ act_tank }}"
+          timeout:
+            hours: "{{ wait_hours }}"
+          continue_on_timeout: false
+        - choose:
+            - conditions: "{{ wait.trigger.event.data.action == act_water }}"
+              sequence:
+                - action: perfectplantsclub.log_care
+                  data:
+                    entity_id: "{{ water }}"
+                    action: water
+            - conditions: "{{ wait.trigger.event.data.action == act_tank }}"
+              sequence:
+                - action: perfectplantsclub.log_care
+                  data:
+                    entity_id: "{{ tank }}"
+                    action: reservoir
