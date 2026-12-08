@@ -16,7 +16,7 @@ This integration brings your collection from [perfectplantsclub.com](https://per
 - **Dashboard cards for wall tablets** – today's tasks or the whole collection right on any dashboard, even in kiosk mode without the sidebar.
 - **Reminders on your phone** – one daily notification with the plants to water and reservoir tasks, with *Watered all* / *Reservoir done* buttons right in the notification.
 - **Automatic watering blueprint** – use a pump, valve or watering script you already have.
-- **Works without any sensors** – the care schedule comes from the Perfect Plants Club catalog (2,000+ species).
+- **Works without any sensors** – the care schedule comes from the Perfect Plants Club species catalog, which keeps growing.
 - English, Hungarian, German, Spanish, French, Italian, Dutch, Polish.
 
 ## Installation
