@@ -70,6 +70,10 @@
         "action": {
           "name": "Teendő",
           "description": "Teendő"
+        },
+        "task": {
+          "name": "Tartályteendő",
+          "description": "Csak ez a tartályteendő (üresen: az összes esedékes). A Teendő = Tartályteendők beállítással működik."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Öntözés",
         "fertilize": "Tápozás",
         "reservoir": "Tartályteendők"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Feltöltés",
+        "nutrient_check": "Ellenőrzés (vízszint, pH, EC)",
+        "flush": "Átöblítés",
+        "clean": "Tartály tisztítása"
       }
     }
   }

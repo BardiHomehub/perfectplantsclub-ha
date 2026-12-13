@@ -12,7 +12,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import PPCConfigEntry
 from .api import PPCConnectionError
-from .const import BASE_URL, DOMAIN, TASK_FERTILIZE, TASK_LABELS, TASK_RESERVOIR, TASK_WATER, is_reservoir
+from .const import BASE_URL, DOMAIN, RESERVOIR_TASKS, TASK_FERTILIZE, TASK_LABELS, TASK_RESERVOIR, TASK_WATER, is_reservoir
 from .coordinator import PPCCoordinator
 
 
@@ -42,10 +42,13 @@ class PlantTasks(CoordinatorEntity[PPCCoordinator], TodoListEntity):
         for p in (self.coordinator.data or {}).get("plants", []):
             pid, name = int(p["id"]), p.get("name", "")
             if is_reservoir(p):
+                # One item per due reservoir task (refill, check, flush, clean) – ticked off one by one, like on the website.
                 if p.get("ws_due"):
-                    due_tasks = [lab.get(t["key"], t["key"]) for t in p.get("ws_tasks") or [] if t.get("days_left") is not None and t["days_left"] <= 0]
-                    items.append(TodoItem(uid=f"{TASK_RESERVOIR}_{pid}", summary=f"{lab[TASK_RESERVOIR]} ({', '.join(due_tasks)}): {name}",
-                                          status=TodoItemStatus.NEEDS_ACTION, due=_d(p.get("ws_next_due")), description=p.get("location")))
+                    for t in p.get("ws_tasks") or []:
+                        if t.get("days_left") is None or t["days_left"] > 0 or t.get("key") not in RESERVOIR_TASKS:
+                            continue
+                        items.append(TodoItem(uid=f"{TASK_RESERVOIR}:{t['key']}_{pid}", summary=f"{lab[TASK_RESERVOIR]} – {lab.get(t['key'], t['key'])}: {name}",
+                                              status=TodoItemStatus.NEEDS_ACTION, due=_d(t.get("due")), description=p.get("location")))
                 continue
             if p.get("due"):
                 items.append(TodoItem(uid=f"{TASK_WATER}_{pid}", summary=f"{lab[TASK_WATER]}: {name}",
@@ -59,10 +62,11 @@ class PlantTasks(CoordinatorEntity[PPCCoordinator], TodoListEntity):
         if item.status != TodoItemStatus.COMPLETED or not item.uid:
             return
         action, _, pid = item.uid.rpartition("_")
-        if action not in (TASK_WATER, TASK_FERTILIZE, TASK_RESERVOIR) or not pid.isdigit():
+        action, _, task = action.partition(":")  # "ws_done:level_12" → one reservoir task; old "ws_done_12" → all due ones
+        if action not in (TASK_WATER, TASK_FERTILIZE, TASK_RESERVOIR) or not pid.isdigit() or (task and task not in RESERVOIR_TASKS):
             return
         try:
-            await self.coordinator.async_log(action, [int(pid)])
+            await self.coordinator.async_log(action, [int(pid)], task or None)
         except PPCConnectionError as err:
             raise HomeAssistantError(f"Perfect Plants Club: {err}") from err
 

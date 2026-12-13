@@ -10,7 +10,7 @@ This integration brings your collection from [perfectplantsclub.com](https://per
 - **🌱 "My plants" panel** in the sidebar – appears by itself, nothing to configure. Big photo cards, a ring showing days until watering, today's tasks with one-tap *Done*, search and filters, a detail view per plant. Works great on phones and wall tablets.
 - **One device per plant** with its photo, next watering date, days left and a *Needs water* sensor.
 - **Watered / Fed buttons** – logged straight into your care journal on the website.
-- **Self-watering, semi-hydro & hydro plants** get their own reservoir tasks (refill, flush, clean, nutrient check) instead of a watering schedule.
+- **Self-watering, semi-hydro & hydro plants** get their own reservoir tasks (refill, flush, clean, nutrient check) instead of a watering schedule – each one is ticked off separately in the panel and the to-do list, just like on the website.
 - **Plant care to-do list** – tick a task off and it's logged on the website too.
 - **Optional soil sensors** – link any moisture sensor (Zigbee, Xiaomi Mi Flora, ESPHome …) to a plant in the panel. You get a live moisture bar, *Needs water* reacts to dry soil, and **a sudden rise in moisture logs the watering automatically**. Temperature, light and EC from the same device are picked up too.
 - **Dashboard cards for wall tablets** – today's tasks or the whole collection right on any dashboard, even in kiosk mode without the sidebar.
@@ -72,6 +72,15 @@ data:
   entity_id:
     - binary_sensor.monstera_deliciosa_needs_water
   action: water   # water | fertilize | reservoir
+```
+For reservoir plants, add `task` to log just one reservoir task instead of all due ones:
+```yaml
+action: perfectplantsclub.log_care
+data:
+  entity_id:
+    - binary_sensor.alocasia_maharani_reservoir_task_due
+  action: reservoir
+  task: level   # level (refill) | nutrient_check | flush | clean
 ```
 
 ## Reminders on your phone (blueprint)

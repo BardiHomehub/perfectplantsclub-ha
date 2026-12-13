@@ -11,7 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import PPCApi
-from .const import CONF_TOKEN, DOMAIN, RESERVOIR_KEYS, SOIL_KEYS, TASK_FERTILIZE, TASK_RESERVOIR, TASK_WATER, is_reservoir
+from .const import CONF_TOKEN, DOMAIN, RESERVOIR_KEYS, RESERVOIR_TASKS, SOIL_KEYS, TASK_FERTILIZE, TASK_RESERVOIR, TASK_WATER, is_reservoir
 from .coordinator import PPCCoordinator
 from .panel import async_remove_panel, async_setup_panel
 
@@ -68,6 +68,7 @@ def _register_services(hass: HomeAssistant) -> None:
     async def _handle(call: ServiceCall) -> None:
         reg = er.async_get(hass)
         action = _ACTIONS[call.data.get("action", "water")]
+        task = call.data.get("task") if action == TASK_RESERVOIR else None  # empty = all due reservoir tasks
         by_entry: dict[str, set[int]] = {}
         for eid in call.data["entity_id"]:
             ent = reg.async_get(eid)
@@ -83,9 +84,10 @@ def _register_services(hass: HomeAssistant) -> None:
             entry = hass.config_entries.async_get_entry(entry_id)
             if not entry or entry.state is not ConfigEntryState.LOADED:
                 raise HomeAssistantError("Perfect Plants Club is not loaded")
-            await entry.runtime_data.async_log(action, sorted(pids))
+            await entry.runtime_data.async_log(action, sorted(pids), task)
 
     hass.services.async_register(DOMAIN, SERVICE_LOG_CARE, _handle, schema=vol.Schema({
         vol.Required("entity_id"): cv.entity_ids,
         vol.Optional("action", default="water"): vol.In(list(_ACTIONS)),
+        vol.Optional("task"): vol.In(list(RESERVOIR_TASKS)),
     }))

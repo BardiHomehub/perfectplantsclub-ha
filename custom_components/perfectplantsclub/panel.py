@@ -12,13 +12,13 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 
-from .const import DOMAIN, TASK_FERTILIZE, TASK_RESERVOIR, TASK_WATER
+from .const import DOMAIN, RESERVOIR_TASKS, TASK_FERTILIZE, TASK_RESERVOIR, TASK_WATER
 from .sensor_links import SensorLinks, get_links
 
 PANEL_URL = "perfect-plants"
 STATIC_URL = f"/{DOMAIN}_static"
 _REGISTERED = f"{DOMAIN}_panel_registered"
-VERSION = "0.6.1"
+VERSION = "0.7.0"
 MODULE_URL = f"{STATIC_URL}/ppc-panel.js?v={VERSION}"
 _TITLES = {"hu": "Növényeim", "de": "Meine Pflanzen", "es": "Mis plantas", "fr": "Mes plantes", "it": "Le mie piante", "nl": "Mijn planten", "pl": "Moje rośliny"}
 
@@ -86,6 +86,7 @@ def ws_data(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg
     vol.Required("type"): f"{DOMAIN}/log",
     vol.Required("action"): vol.In([TASK_WATER, TASK_FERTILIZE, TASK_RESERVOIR]),
     vol.Required("plant_ids"): [vol.Coerce(int)],
+    vol.Optional("task"): vol.Any(None, vol.In(list(RESERVOIR_TASKS))),
 })
 @websocket_api.async_response
 async def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -95,7 +96,7 @@ async def ws_log(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         return
     c = coords[0]
     try:
-        await c.async_log(msg["action"], msg["plant_ids"][:200])
+        await c.async_log(msg["action"], msg["plant_ids"][:200], msg.get("task") if msg["action"] == TASK_RESERVOIR else None)
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "failed", str(err))
         return

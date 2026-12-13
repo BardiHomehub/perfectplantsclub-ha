@@ -15,3 +15,13 @@ log_care:
             - water
             - fertilize
             - reservoir
+    task:
+      required: false
+      selector:
+        select:
+          translation_key: reservoir_task
+          options:
+            - level
+            - nutrient_check
+            - flush
+            - clean

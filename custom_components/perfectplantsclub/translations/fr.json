@@ -70,6 +70,10 @@
         "action": {
           "name": "Tâche",
           "description": "Tâche"
+        },
+        "task": {
+          "name": "Tâche du réservoir",
+          "description": "Uniquement cette tâche (vide = toutes celles à faire). Avec Tâche = Tâches du réservoir."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Arrosage",
         "fertilize": "Fertilisation",
         "reservoir": "Tâches du réservoir"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Remplir",
+        "nutrient_check": "Contrôle (niveau, pH, EC)",
+        "flush": "Rincer",
+        "clean": "Nettoyer le réservoir"
       }
     }
   }

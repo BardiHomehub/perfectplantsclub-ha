@@ -132,10 +132,13 @@ class PPCPlantsPanel extends HTMLElement {
     catch (e) { this._err = e.message || String(e); }
     this._render();
   }
-  async _log(action, ids, key) {
+  async _log(action, ids, key, task) {
+    if (this._busy[key]) return;
     this._busy[key] = true; this._render();
     try {
-      this._data = await this._hass.callWS({ type: "perfectplantsclub/log", action, plant_ids: ids });
+      const msg = { type: "perfectplantsclub/log", action, plant_ids: ids };
+      if (task) msg.task = task; // one reservoir task (refill / check / flush / clean), like the website's buttons
+      this._data = await this._hass.callWS(msg);
       this._ok[key] = true; this._err = "";
     } catch (e) { this._err = this.t.err + (e.message || e); }
     this._busy[key] = false; this._render();
@@ -144,6 +147,8 @@ class PPCPlantsPanel extends HTMLElement {
   // ---- derived values ----
   _isTank(p) { return p.mode && p.mode !== "soil"; }
   _resting(p) { return ["rest", "winter", "paused"].includes(p.state); }
+  _taskName(k) { const n = this.t.tasks[k] || k || ""; return n.charAt(0).toUpperCase() + n.slice(1); }
+  _inDays(d) { return d === null || d === undefined ? "–" : this.t.tankLeft("", d).replace(/^[\s–-]+/, "").trim(); }
   _ring(p) {
     const C = 2 * Math.PI * 19;
     let left, cycle;
@@ -171,9 +176,11 @@ class PPCPlantsPanel extends HTMLElement {
     const out = [];
     for (const p of this._data?.plants || []) {
       if (this._isTank(p)) {
-        if (p.ws_due) {
-          const names = (p.ws_tasks || []).filter((x) => x.days_left !== null && x.days_left <= 0).map((x) => this.t.tasks[x.key] || x.key);
-          out.push({ p, action: "ws_done", what: `${this.t.tank}: ${names.join(", ")}`, key: `ws_done_${p.id}`, late: p.ws_days_left < 0 });
+        if (p.ws_due && !this._resting(p)) {
+          for (const x of p.ws_tasks || []) {
+            if (x.days_left === null || x.days_left === undefined || x.days_left > 0) continue;
+            out.push({ p, action: "ws_done", task: x.key, what: `${this.t.tank}: ${this.t.tasks[x.key] || x.key}${x.days_left < 0 ? " · " + this.t.late(-x.days_left) : ""}`, key: `ws_${x.key}_${p.id}`, late: x.days_left < 0 });
+          }
         }
       } else {
         if (p.due) out.push({ p, action: "water", what: `${this.t.water}${p.days_overdue ? " · " + this.t.late(p.days_overdue) : ""}`, key: `water_${p.id}`, late: p.days_overdue > 0 });
@@ -266,6 +273,12 @@ h2{margin:0 0 12px;font-size:13.5px;letter-spacing:.12em;text-transform:uppercas
 .fact{background:#1d3126;border-radius:14px;padding:10px}.fact span{display:block;font-size:11px;color:#9fb3a6}.fact b{font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1 1 140px;min-height:48px}
 .link{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:13px;border:1px solid rgba(243,234,214,.22);color:#f3ead6;text-decoration:none;font-size:14px}
+.ws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wst{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;padding:12px;border-radius:15px;border:1px solid rgba(127,209,199,.35);background:#1d3126;color:#f3ead6;font:inherit;text-align:left;cursor:pointer}
+.wst b{font-size:14.5px}.wst small{font-size:12.5px;color:#c8d8cc}.wst small.ev{font-size:11.5px;color:#9fb3a6}
+.wst.now{border-color:#f1c56b;background:#2a2f1d}.wst.now small:not(.ev){color:#f1c56b}
+.wst.late{border-color:rgba(224,135,95,.7);background:#2e2018}.wst.late small:not(.ev){color:#f0a07c}
+.wst.ok{opacity:.7;border-color:#2a4a35;cursor:default}.wst:disabled{cursor:default}
 .err{padding:12px 16px;border-radius:14px;background:#3a2018;color:#f6c3ae}
 @media (max-width:600px){main{padding:4px 14px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{height:210px}}
 </style>
@@ -284,7 +297,7 @@ ${card ? "" : `<div class="top">${this._narrow ? "<ha-menu-button></ha-menu-butt
       return `<div class="task ${ok ? "ok" : ""} ${x.late && !ok ? "late" : ""}">
         ${x.p.photo ? `<img src="${esc(x.p.photo)}" alt="" loading="lazy">` : `<div class="ph"></div>`}
         <div class="tx" data-sel="${x.p.id}"><b>${esc(x.p.name)}</b><small>${esc(ok ? t.synced : x.what)}</small></div>
-        <button class="btn ${ok ? "done" : cls}" data-log="${x.action}" data-id="${x.p.id}" data-key="${x.key}" ${ok || busy ? "disabled" : ""}>${ok ? "✓" : busy ? "…" : esc(t.done)}</button>
+        <button class="btn ${ok ? "done" : cls}" data-log="${x.action}" data-id="${x.p.id}" data-key="${x.key}"${x.task ? ` data-task="${esc(x.task)}"` : ""} ${ok || busy ? "disabled" : ""}>${ok ? "✓" : busy ? "…" : esc(t.done)}</button>
       </div>`; }).join("")}</div>` : card && !showColl ? "" : `<div class="empty">${esc(t.nothing)}</div>`}
   </section>` : ""}
   ${showColl ? `<section><h2>${esc(t.collection((d.plants || []).length))}</h2>
@@ -309,8 +322,7 @@ ${sel ? this._sheet(sel) : ""}`;
     const t = this.t, tank = this._isTank(p);
     const facts = [];
     if (p.location) facts.push([t.loc, p.location]);
-    if (tank) for (const x of p.ws_tasks || []) facts.push([t.tasks[x.key] || x.key, `${x.due || "–"} · ${t.every(x.interval_days)}`]);
-    else {
+    if (!tank) {
       if (p.interval_days) facts.push([t.water, t.every(p.interval_days)]);
       facts.push([t.lastW, p.last_watered || "–"]);
       facts.push([t.lastF, p.last_fertilized || "–"]);
@@ -323,10 +335,23 @@ ${sel ? this._sheet(sel) : ""}`;
       <div class="in">
         <div><div class="kicker">${esc(p.scientific_name || "")}</div><h3>${esc(p.name)}</h3><div style="color:#c8d8cc;margin-top:4px">${esc(this._stateText(p))}</div></div>
         <div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
-        <div class="row">${tank ? b("ws_done", kT, t.tankDone, "tank") : b("water", kW, t.watered, "water") + b("fertilize", kF, t.fed, "feed")}</div>
+        ${tank ? this._wsTiles(p) + (p.ws_due && !this._resting(p) ? `<div class="row">${b("ws_done", kT, t.tankDone, "tank")}</div>` : "") : `<div class="row">${b("water", kW, t.watered, "water") + b("fertilize", kF, t.fed, "feed")}</div>`}
         ${this._sensorBox(p)}
         ${p.url ? `<a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t.open)}</a>` : ""}
       </div></div></div>`;
+  }
+  _wsTiles(p) {
+    // One tile per reservoir task, like the website: name, when it is next due, one tap = only this task is logged.
+    const t = this.t, list = p.ws_tasks || [];
+    if (!list.length) return "";
+    return `<div class="ws">${list.map((x) => {
+      const key = `ws_${x.key}_${p.id}`, ok = this._ok[key], busy = this._busy[key];
+      const st = x.days_left === null || x.days_left === undefined ? "" : x.days_left < 0 ? "late" : x.days_left === 0 ? "now" : "";
+      return `<button class="wst ${ok ? "ok" : st}" data-log="ws_done" data-task="${esc(x.key)}" data-id="${p.id}" data-key="${key}" ${ok || busy ? "disabled" : ""}>
+        <b>${ok ? "✓ " : busy ? "… " : ""}${esc(this._taskName(x.key))}</b>
+        <small>${esc(ok ? t.synced : this._inDays(x.days_left))}</small>
+        <small class="ev">${esc(t.every(x.interval_days))}${x.last ? " · " + esc(x.last) : ""}</small>
+      </button>`; }).join("")}</div>`;
   }
   _sensorBox(p) {
     const t = this.t, m = this._data?.sensors?.[String(p.id)];
@@ -355,7 +380,7 @@ ${sel ? this._sheet(sel) : ""}`;
     const inp = r.querySelector('input[type="search"]');
     if (inp) inp.addEventListener("input", () => { this._q = inp.value; const pos = inp.selectionStart; this._render(); const n = this.shadowRoot.querySelector('input[type="search"]'); n.focus(); n.setSelectionRange(pos, pos); });
     r.querySelectorAll("[data-sel]").forEach((el) => el.addEventListener("click", () => { this._sel = Number(el.dataset.sel); this._render(); }));
-    r.querySelectorAll("[data-log]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); this._log(el.dataset.log, [Number(el.dataset.id)], el.dataset.key); }));
+    r.querySelectorAll("[data-log]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); this._log(el.dataset.log, [Number(el.dataset.id)], el.dataset.key, el.dataset.task || null); }));
     r.querySelectorAll("[data-pick]").forEach((el) => el.addEventListener("click", () => { this._picking = Number(el.dataset.pick); this._cands = null; this._render(); this._loadCands(); }));
     r.querySelectorAll("[data-savelink]").forEach((el) => el.addEventListener("click", () => { const v = r.querySelector(".sel2")?.value; if (v) this._linkSensor(Number(el.dataset.savelink), v); }));
     r.querySelectorAll("[data-unlink]").forEach((el) => el.addEventListener("click", () => this._linkSensor(Number(el.dataset.unlink), null)));

@@ -70,6 +70,10 @@
         "action": {
           "name": "Taak",
           "description": "Taak"
+        },
+        "task": {
+          "name": "Reservoirtaak",
+          "description": "Alleen deze reservoirtaak (leeg = alle die aan de beurt zijn). Bij Taak = Reservoirtaken."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Gieten",
         "fertilize": "Voeden",
         "reservoir": "Reservoirtaken"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Bijvullen",
+        "nutrient_check": "Controle (waterpeil, pH, EC)",
+        "flush": "Doorspoelen",
+        "clean": "Reservoir schoonmaken"
       }
     }
   }

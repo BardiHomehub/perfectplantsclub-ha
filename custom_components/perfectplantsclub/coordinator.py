@@ -32,10 +32,10 @@ class PPCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data["by_id"] = {int(p["id"]): p for p in data.get("plants", [])}
         return data
 
-    async def async_log(self, action: str, plant_ids: list[int]) -> None:
-        """Log watering / feeding on the site, then refresh."""
+    async def async_log(self, action: str, plant_ids: list[int], task: str | None = None) -> None:
+        """Log watering / feeding / reservoir tasks on the site, then refresh."""
         try:
-            await self.api.log(action, plant_ids)
+            await self.api.log(action, plant_ids, task)
         except PPCAuthError as err:
             raise ConfigEntryAuthFailed from err
         await self.async_request_refresh()

@@ -70,6 +70,10 @@
         "action": {
           "name": "Zadanie",
           "description": "Zadanie"
+        },
+        "task": {
+          "name": "Zadanie zbiornika",
+          "description": "Tylko to zadanie (puste = wszystkie zaległe). Przy Zadanie = Zadania zbiornika."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Podlewanie",
         "fertilize": "Nawożenie",
         "reservoir": "Zadania zbiornika"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Uzupełnić",
+        "nutrient_check": "Kontrola (poziom, pH, EC)",
+        "flush": "Przepłukać",
+        "clean": "Wyczyścić zbiornik"
       }
     }
   }

@@ -70,6 +70,10 @@
         "action": {
           "name": "Aufgabe",
           "description": "Aufgabe"
+        },
+        "task": {
+          "name": "Reservoir-Aufgabe",
+          "description": "Nur diese Reservoir-Aufgabe (leer = alle fälligen). Gilt für Aufgabe = Reservoir-Aufgaben."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Gießen",
         "fertilize": "Düngen",
         "reservoir": "Reservoir-Aufgaben"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Auffüllen",
+        "nutrient_check": "Kontrolle (Wasserstand, pH, EC)",
+        "flush": "Durchspülen",
+        "clean": "Reservoir reinigen"
       }
     }
   }

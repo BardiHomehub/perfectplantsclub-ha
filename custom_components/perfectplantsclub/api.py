@@ -30,7 +30,7 @@ class PPCApi:
         self._base = base_url.rstrip("/")
 
     async def _request(self, method: str, path: str, *, json: dict | None = None, params: dict | None = None, auth: bool = True) -> dict[str, Any]:
-        headers = {"Accept": "application/json", "User-Agent": "HomeAssistant-PerfectPlantsClub/0.1"}
+        headers = {"Accept": "application/json", "User-Agent": "HomeAssistant-PerfectPlantsClub/0.7"}
         if auth and self._token:
             headers["Authorization"] = f"Bearer {self._token}"
         try:
@@ -68,8 +68,11 @@ class PPCApi:
             raise PPCConnectionError(data.get("error") or "no_data")
         return data
 
-    async def log(self, action: str, plant_ids: list[int]) -> dict[str, Any]:
-        data = await self._request("POST", "api-ha.php", json={"action": action, "plant_ids": plant_ids})
+    async def log(self, action: str, plant_ids: list[int], task: str | None = None) -> dict[str, Any]:
+        body: dict[str, Any] = {"action": action, "plant_ids": plant_ids}
+        if task:
+            body["task"] = task  # one reservoir task (level / nutrient_check / flush / clean) instead of all due ones
+        data = await self._request("POST", "api-ha.php", json=body)
         if not data.get("ok"):
             raise PPCConnectionError(data.get("error") or "action_failed")
         return data

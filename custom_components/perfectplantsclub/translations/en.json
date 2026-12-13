@@ -70,6 +70,10 @@
         "action": {
           "name": "Task",
           "description": "Task"
+        },
+        "task": {
+          "name": "Reservoir task",
+          "description": "Only this reservoir task (leave empty for all due ones). Used with Task = Reservoir tasks."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Watering",
         "fertilize": "Feeding",
         "reservoir": "Reservoir tasks"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Refill",
+        "nutrient_check": "Check (water level, pH, EC)",
+        "flush": "Flush",
+        "clean": "Clean reservoir"
       }
     }
   }

@@ -70,6 +70,10 @@
         "action": {
           "name": "Attività",
           "description": "Attività"
+        },
+        "task": {
+          "name": "Attività del serbatoio",
+          "description": "Solo questa attività (vuoto = tutte quelle in scadenza). Con Attività = Attività serbatoio."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Annaffiatura",
         "fertilize": "Concimazione",
         "reservoir": "Attività serbatoio"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Rabboccare",
+        "nutrient_check": "Controllo (livello, pH, EC)",
+        "flush": "Risciacquare",
+        "clean": "Pulire il serbatoio"
       }
     }
   }

@@ -70,6 +70,10 @@
         "action": {
           "name": "Tarea",
           "description": "Tarea"
+        },
+        "task": {
+          "name": "Tarea del depósito",
+          "description": "Solo esta tarea del depósito (vacío = todas las pendientes). Con Tarea = Tareas del depósito."
         }
       }
     }
@@ -80,6 +84,14 @@
         "water": "Riego",
         "fertilize": "Abonado",
         "reservoir": "Tareas del depósito"
+      }
+    },
+    "reservoir_task": {
+      "options": {
+        "level": "Rellenar",
+        "nutrient_check": "Revisar (nivel, pH, EC)",
+        "flush": "Lavar",
+        "clean": "Limpiar el depósito"
       }
     }
   }

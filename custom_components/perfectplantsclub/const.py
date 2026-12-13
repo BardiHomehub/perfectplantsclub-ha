@@ -10,6 +10,8 @@ UPDATE_INTERVAL = timedelta(minutes=15)
 TASK_WATER = "water"
 TASK_FERTILIZE = "fertilize"
 TASK_RESERVOIR = "ws_done"
+# Single reservoir tasks, same as the website's buttons.
+RESERVOIR_TASKS = ("level", "nutrient_check", "flush", "clean")
 
 # Entity keys of soil plants (watered) and of reservoir plants (self-watering / semi-hydro / hydro).
 SOIL_KEYS = ("next_watering", "days_left", "needs_water", "watered", "fertilized")
