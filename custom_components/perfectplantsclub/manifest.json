@@ -11,10 +11,10 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://perfectplantsclub.com/ha.php",
+  "documentation": "https://github.com/BardiHomehub/perfectplantsclub-ha",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/BardiHomehub/perfectplantsclub-ha/issues",
   "requirements": [],
-  "version": "0.7.0"
+  "version": "0.7.1"
 }
