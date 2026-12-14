@@ -255,7 +255,7 @@ h2{margin:0 0 12px;font-size:13.5px;letter-spacing:.12em;text-transform:uppercas
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card .noph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;color:#2f5a40}
 .card .meta{position:absolute;left:0;right:0;bottom:0;padding:12px;background:rgba(8,14,11,.8);display:flex;gap:10px;align-items:center}
-.card .nm{font-family:"Playfair Display",Georgia,serif;font-size:16px;line-height:1.2}
+.card .nm{font-family:"Playfair Display",Georgia,serif;font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .card .st{font-size:12px;color:#c8d8cc}.card .st.late{color:#f0a07c}
 .mo{height:5px;border-radius:9px;background:rgba(243,234,214,.15);margin-top:6px;overflow:hidden}.mo i{display:block;height:100%;border-radius:9px}.mol{font-size:11px;color:#9fb3a6;margin-top:3px}
 .sel2{flex:1 1 200px;min-height:44px;border-radius:12px;background:#1d3126;color:#f3ead6;border:1px solid rgba(243,234,214,.2);padding:0 10px;font:inherit}
