@@ -297,7 +297,7 @@ ${card ? "" : `<div class="top">${this._narrow ? "<ha-menu-button></ha-menu-butt
       return `<div class="task ${ok ? "ok" : ""} ${x.late && !ok ? "late" : ""}">
         ${x.p.photo ? `<img src="${esc(x.p.photo)}" alt="" loading="lazy">` : `<div class="ph"></div>`}
         <div class="tx" data-sel="${x.p.id}"><b>${esc(x.p.name)}</b><small>${esc(ok ? t.synced : x.what)}</small></div>
-        <button class="btn ${ok ? "done" : cls}" data-log="${x.action}" data-id="${x.p.id}" data-key="${x.key}"${x.task ? ` data-task="${esc(x.task)}"` : ""} ${ok || busy ? "disabled" : ""}>${ok ? "✓" : busy ? "…" : esc(t.done)}</button>
+        <button class="btn ${ok ? "done" : cls}" data-log="${x.action}" data-id="${x.p.id}" data-key="${esc(x.key)}"${x.task ? ` data-task="${esc(x.task)}"` : ""} ${ok || busy ? "disabled" : ""}>${ok ? "✓" : busy ? "…" : esc(t.done)}</button>
       </div>`; }).join("")}</div>` : card && !showColl ? "" : `<div class="empty">${esc(t.nothing)}</div>`}
   </section>` : ""}
   ${showColl ? `<section><h2>${esc(t.collection((d.plants || []).length))}</h2>
@@ -347,7 +347,7 @@ ${sel ? this._sheet(sel) : ""}`;
     return `<div class="ws">${list.map((x) => {
       const key = `ws_${x.key}_${p.id}`, ok = this._ok[key], busy = this._busy[key];
       const st = x.days_left === null || x.days_left === undefined ? "" : x.days_left < 0 ? "late" : x.days_left === 0 ? "now" : "";
-      return `<button class="wst ${ok ? "ok" : st}" data-log="ws_done" data-task="${esc(x.key)}" data-id="${p.id}" data-key="${key}" ${ok || busy ? "disabled" : ""}>
+      return `<button class="wst ${ok ? "ok" : st}" data-log="ws_done" data-task="${esc(x.key)}" data-id="${p.id}" data-key="${esc(key)}" ${ok || busy ? "disabled" : ""}>
         <b>${ok ? "✓ " : busy ? "… " : ""}${esc(this._taskName(x.key))}</b>
         <small>${esc(ok ? t.synced : this._inDays(x.days_left))}</small>
         <small class="ev">${esc(t.every(x.interval_days))}${x.last ? " · " + esc(x.last) : ""}</small>
