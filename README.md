@@ -33,9 +33,9 @@ Home Assistant shows a 6-digit code and a link. Open the link, sign in (or creat
 Disconnect at any time on the website: *Settings → Smart home / API tokens*.
 
 ## Screenshots
-| Your collection | A plant in soil | A semi-hydro plant |
+| Dashboard card on a phone (your theme) | Dashboard card with `appearance: glass` | Plant details |
 |---|---|---|
-| ![Collection](docs/images/collection.jpg) | ![Plant detail](docs/images/plant-detail.jpg) | ![Reservoir plant](docs/images/reservoir-plant.jpg) |
+| ![Dashboard card following the theme](docs/images/mobile-theme.jpg) | ![Dashboard card in turquoise glass](docs/images/mobile-glass.jpg) | ![Plant details](docs/images/plant-detail.jpg) |
 
 ## Dashboard cards (wall tablets, kiosk mode)
 Both cards load automatically – no extra resource to add. Edit a dashboard → **Add card** → search for *Perfect Plants Club*, or use YAML:
@@ -51,6 +51,27 @@ show_tasks: true                         # optional
 show_collection: true                    # optional
 ```
 `max_items: 5` limits how many tasks are shown. The collection card scrolls inside itself, 600 px tall by default – change it with `max_height: 800` (or `max_height: none` for full length).
+
+### Appearance and mobile layouts
+
+The sidebar and cards use the active Home Assistant theme by default. To opt into turquoise glass, set `appearance: glass` on either dashboard card. Remove this option or use `appearance: auto` to follow the current theme again. No additional frontend plugin or background file is required.
+
+For a compact task summary followed by a photo gallery, use this stack. The gallery adjusts to the available card width. Tap a photo to open plant details.
+
+```yaml
+type: vertical-stack
+cards:
+  - type: custom:perfect-plants-tasks-card
+    appearance: glass
+    max_items: 3
+  - type: custom:perfect-plants-card
+    appearance: glass
+    show_header: false
+    show_tasks: false
+    max_height: 600
+```
+
+With a large collection, keep the height limit to avoid a very long dashboard. The task limit affects the visible list only. The heading counts all pending tasks.
 
 ## Soil sensors
 Open **My plants** → tap a plant → **Link a sensor** → pick your soil moisture sensor. That's it.
