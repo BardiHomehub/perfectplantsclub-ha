@@ -37,6 +37,8 @@ Disconnect at any time on the website: *Settings → Smart home / API tokens*.
 |---|---|---|
 | ![Dashboard card following the theme](docs/images/mobile-theme.jpg) | ![Dashboard card in turquoise glass](docs/images/mobile-glass.jpg) | ![Plant details](docs/images/plant-detail.jpg) |
 
+The interface is available in 8 languages and follows your Home Assistant language; these screenshots were taken with Hungarian selected.
+
 ## Dashboard cards (wall tablets, kiosk mode)
 Both cards load automatically – no extra resource to add. Edit a dashboard → **Add card** → search for *Perfect Plants Club*, or use YAML:
 
